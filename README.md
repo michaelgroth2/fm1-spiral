@@ -31,7 +31,9 @@ Factory-Sounds, sieben Sequencer-Patterns und ein Start-Groove: Nach dem Einscha
 ## Bauen
 
 ```sh
-./tools/bootstrap.sh          # holt Felucca 1.8.4, patcht, baut -> build/spiral.fwsc
+git clone https://github.com/michaelgroth2/fm1-spiral.git
+cd fm1-spiral
+sh tools/bootstrap.sh         # holt Felucca 1.8.4, patcht, baut -> build/spiral.fwsc
 ```
 
 Es braucht Linux x86-64 (oder macOS mit Docker), die JieLi-Toolchain, das AC79-SDK und Pillow.
@@ -40,8 +42,8 @@ Details: [docs/BUILD.md](docs/BUILD.md).
 ## Testen
 
 ```sh
-./tests/run.sh                                    # Engine offline: alle 12 Sounds, Hashes
-python3 tools/emu_test.py --emu ~/fm1-emu --fwsc build/spiral.fwsc
+sh tests/run.sh                                   # Engine offline: alle 12 Sounds, Hashes
+python3 tools/emu_test.py --emu ~/fm1-emu/fm1-emu --fwsc build/spiral.fwsc
 ```
 
 Der zweite Befehl startet die Firmware im Emulator

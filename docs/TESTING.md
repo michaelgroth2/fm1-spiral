@@ -5,13 +5,13 @@ Drei Stufen, von billig nach echt.
 ## 1. Engine offline (Host)
 
 ```sh
-./tests/run.sh
+sh tests/run.sh
 ```
 
 Baut `tests/spiral_host.c` gegen die Engine und rendert alle zwölf Sounds durch eine feste
 Phrase. Ausgabe je Sound: Peak, RMS, DC-Anteil und ein Hash. `tests/golden.txt` hält die
 erwarteten Zeilen: Eine unbeabsichtigte Klangänderung lässt den Test scheitern. Nach einer
-gewollten Änderung `UPDATE=1 ./tests/run.sh`.
+gewollten Änderung `UPDATE=1 sh tests/run.sh`.
 
 WAVs zum Anhören und für den Klangbericht:
 

@@ -5,10 +5,15 @@ SPIRAL ist ein Patch auf [Felucca](https://github.com/hugelton/Felucca) **1.8.4*
 kopiert die SPIRAL-Engine hinein, wendet die zwei Patches an und baut das Paket.
 
 ```sh
-./tools/bootstrap.sh
+git clone https://github.com/michaelgroth2/fm1-spiral.git
+cd fm1-spiral
+sh tools/bootstrap.sh
 -> build/spiral.fwsc      (Update-Paket, Identity FM-1_951)
 -> build/spiral.bin       (die App allein, für fm1-emu --bin)
 ```
+
+Die Skripte liegen ohne Ausführungsrecht im Repository; `sh tools/bootstrap.sh` oder einmalig
+`chmod +x tools/*.sh tests/run.sh` löst das.
 
 ## Was der Rechner braucht
 
