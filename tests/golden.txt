@@ -1,0 +1,12 @@
+0 RUST BASS peak  46589 rms  14746 dc   -81 hash ea1c6cde9cde27f9
+1 PIG IRON  peak  49669 rms  14607 dc    96 hash 0f253b272c7ca1cc
+2 SUBFLOOR  peak  37600 rms  11222 dc  -266 hash 60525a62fb6a4f85
+3 CHUG      peak  49804 rms  14360 dc  -182 hash 982cf431786e1f17
+4 RIFF      peak  52141 rms  14348 dc   -61 hash c7bb3cdbeb4c9a01
+5 SCRAPE    peak  47915 rms  13973 dc   -50 hash e2d59fdbfdeff351
+6 SIREN     peak  54502 rms  14696 dc   -36 hash 52647bb354cf875d
+7 RIOT      peak  52072 rms  14199 dc  -225 hash 6fa11d4906e41abb
+8 WIRE      peak  52120 rms  13555 dc  -206 hash 032fee75f78bf93e
+9 SHEET     peak  54908 rms  14096 dc  -178 hash c787b4ff83c82bc7
+10 ANVIL     peak  52607 rms  14069 dc   105 hash 9ef671f08a57b163
+11 GLASS     peak  51209 rms  13030 dc  -319 hash e0455e62503ff41c
