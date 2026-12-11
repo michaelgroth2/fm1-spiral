@@ -5,3 +5,6 @@ build/
 *.wav
 *.bmp
 __pycache__/
+# der gebaute Stand gehört ins Repo, damit die Installer-Seite ihn laden kann
+!dist/spiral.fwsc
+!dist/spiral.bin
