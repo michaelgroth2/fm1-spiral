@@ -1,0 +1,269 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Installer-Seite für SPIRAL. Update-Weg über WebMIDI, übernommen von Felucca
+     (web/index_pkg.html, GPL-3.0-only, Copyright (C) 2026 Leo Kuroshita). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIRAL — Firmware für den FM-1 installieren</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#0b0b0c; --panel:#141416; --line:#2a2a2e; --fg:#ececee; --dim:#9a9aa2; --hot:#ff5a1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Arial,sans-serif; }
+  main { max-width:600px; margin:0 auto; padding:40px 20px 72px; }
+  header { display:flex; gap:16px; align-items:center; margin-bottom:28px; }
+  header img { width:64px; height:64px; }
+  h1 { font-size:26px; margin:0; letter-spacing:.14em; text-transform:uppercase; }
+  header p { margin:2px 0 0; color:var(--dim); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  h2 { font-size:16px; margin:32px 0 8px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+  p { margin:0 0 12px; }
+  a { color:var(--hot); }
+  ol, ul { padding-left:20px; margin:0 0 12px; }
+  li { margin-bottom:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); padding:20px; margin:16px 0; }
+  button { font:inherit; font-weight:600; background:var(--hot); color:#0b0b0c; border:0;
+           padding:12px 24px; cursor:pointer; letter-spacing:.06em; text-transform:uppercase; }
+  button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line); }
+  button:disabled { opacity:.35; cursor:default; }
+  #status { margin-top:14px; min-height:1.6em; font-weight:600; }
+  .small { color:var(--dim); font-size:13px; }
+  progress { width:100%; height:6px; margin-top:14px; accent-color:var(--hot); }
+  #log { color:var(--dim); font-size:12px; white-space:pre-wrap; max-height:180px; overflow:auto; margin-top:12px; }
+  code { background:#000; padding:1px 5px; border:1px solid var(--line); font-size:13px; }
+  footer { margin-top:40px; border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="assets/logo.svg" alt="SPIRAL Logo">
+    <div>
+      <h1>Spiral</h1>
+      <p id="ver">Firmware für den M-VAVE FM-1</p>
+    </div>
+  </header>
+
+  <p>SPIRAL ist eine Firmware für den Pocket-Synth FM-1. Sie gibt dir industrielle Bässe,
+  Gitarren, Metall-Percussion und einen Step-Sequencer mit Start-Groove.</p>
+
+  <h2>Installieren</h2>
+  <ol>
+    <li>Schließe den FM-1 mit einem USB-Datenkabel an den Rechner an.</li>
+    <li>Öffne diese Seite in <strong>Chrome</strong> oder <strong>Edge</strong>.</li>
+    <li>Drücke <em>Installieren</em> und erlaube den Zugriff auf MIDI.</li>
+    <li>Warte, bis „Fertig“ steht. Der FM-1 startet danach neu.</li>
+  </ol>
+  <p class="small">Während des Schreibens das USB-Kabel nicht abziehen. Schließe das Kabel
+  direkt an den Rechner an, nicht an einen USB-Hub.</p>
+
+  <div class="panel">
+    <p class="small">Paket: <code id="pkg">dist/spiral.fwsc</code> · Prüfsumme:
+      <code id="sha">wird geladen …</code></p>
+    <button id="go" disabled>Installieren</button>
+    <progress id="bar" max="100" value="0"></progress>
+    <p id="status">Paket wird geladen …</p>
+    <pre id="log"></pre>
+    <details class="small">
+      <summary>Paket ist nicht geladen? Datei selbst wählen</summary>
+      <p>Die Datei <code>spiral.fwsc</code> liegt im Ordner <code>dist/</code> des Repos.
+        Wähle sie hier, wenn die Seite sie nicht laden kann.</p>
+      <p><input id="pkg-file" type="file" accept=".fwsc,application/octet-stream"></p>
+      <p id="pkg-status"></p>
+    </details>
+  </div>
+
+  <h2>So spielst du</h2>
+  <ol>
+    <li>Nach dem Einschalten <strong>PLAY</strong> drücken: ein Takt in E-Moll, alle vier Spuren.</li>
+    <li>Spur mit <strong>SELECT</strong> wählen, Sound mit <strong>PRESETS</strong> wechseln,
+      die acht Regler mit <strong>EDIT</strong> öffnen.</li>
+    <li>Tempo am globalen Regler ändern (30–300 BPM).</li>
+  </ol>
+  <p>Alle Schritte stehen in der <a href="docs/GUIDE.md">Benutzerführung</a>, die Sounds in
+  <a href="docs/SOUNDS.md">docs/SOUNDS.md</a>.</p>
+
+  <h2>Zurück zur Werksfirmware</h2>
+  <details class="panel">
+    <summary>Offizielle FM-1-Datei (V15 oder V16) installieren</summary>
+    <p class="small">Lade <em>FM-1.fwsc</em> bei
+      <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE</a>
+      herunter und wähle die unveränderte Datei. Deine Projekte und Sounds sicherst du vorher
+      im Gerät oder mit dem Editor.</p>
+    <p><input id="stock-file" type="file" accept=".fwsc,application/octet-stream"></p>
+    <button id="stock-go" class="secondary" disabled>Werksfirmware installieren</button>
+    <p id="stock-status" class="small"></p>
+  </details>
+
+  <h2>Wenn etwas schiefgeht</h2>
+  <ul>
+    <li><strong>FM-1 nicht gefunden:</strong> Prüfe das Datenkabel und schließe andere
+      Programme, die MIDI nutzen.</li>
+    <li><strong>Abbruch beim Schreiben:</strong> Der FM-1 bleibt im Schreibmodus. Stecke das
+      Kabel um und drücke noch einmal <em>Installieren</em>. Der Rest wird nachgeholt.</li>
+    <li><strong>Gerät startet nicht:</strong> Beim Einschalten <strong>OCT−</strong> und
+      <strong>OCT+</strong> halten. Danach die offizielle Datei installieren.</li>
+  </ul>
+
+  <footer class="small">
+    <p>SPIRAL baut auf <a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener">Felucca</a>
+    1.8.4 von Leo Kuroshita (Hügelton Instruments) auf. Lizenz: GPL-3.0-only, keine Gewähr.
+    Der Quelltext liegt im <a href="https://github.com/michaelgroth2/fm1-spiral">Repository</a>.
+    Der Name „Nine Inch Nails“ steht nur für die Klangidee; dieses Projekt hängt nicht mit der
+    Band zusammen. „M-VAVE“ und „FM-1“ sind Marken ihrer Inhaber.</p>
+    <p>Installation auf eigene Gefahr. Ein Firmware-Wechsel kann das Gerät unbrauchbar machen.</p>
+  </footer>
+</main>
+
+<script type="module">
+// SPDX-License-Identifier: GPL-3.0-only
+import { Updater, productOf, logicalImage, sha256hex } from "./web/installer.js";
+
+const $ = (id) => document.getElementById(id);
+const PRODUCT = "FM-1_951";
+const VERSION = "v0.1.0";
+const PKG = "dist/spiral.fwsc";
+const STOCK = ["FM-1_015", "FM-1_016"];
+const MAXLOG = 4000;
+
+const TEXT = {
+  nomidi: "Dieser Browser kann kein MIDI. Öffne die Seite in Chrome oder Edge.",
+  loadfail: "Paket nicht geladen. Wähle die Datei unter „Paket selbst wählen“. ",
+  badpkg: "Das Paket ist beschädigt. Lade die Seite neu.",
+  ready: "Bereit. Drücke Installieren.",
+  start: "Startet …", verify: "Prüft das Paket …", loader: "Wechselt in den Schreibmodus …",
+  write: "Schreibt …", reboot: "Startet neu …", done: "Fertig. Der FM-1 läuft jetzt mit SPIRAL.",
+  stopped: "Der FM-1 hat aufgehört. Stecke das USB-Kabel um und drücke noch einmal Installieren.",
+  error: "Fehler: ",
+  denied: "MIDI-Zugriff wurde nicht erlaubt. Erlaube MIDI in den Website-Einstellungen und drücke noch einmal.",
+  notfound: "FM-1 nicht gefunden. Prüfe das Datenkabel und schließe andere MIDI-Programme.",
+  model: "Das angeschlossene Gerät ist kein FM-1.",
+  lost: "Die USB-Verbindung ist weg. Stecke das Kabel um und drücke noch einmal Installieren.",
+  noloader: "Der Schreibmodus ist nicht erschienen. Stecke das Kabel um und drücke noch einmal Installieren.",
+  noreturn: "Der FM-1 ist nicht zurückgekommen. Schalte ihn aus und wieder ein.",
+  mismatch: "Geschrieben, aber der FM-1 meldet eine andere Version: ",
+  badreq: "Das Gerät hat eine ungültige Stelle verlangt. Nichts wurde geschrieben.",
+  leave: "Es wird gerade geschrieben. Schließe die Seite nicht.",
+  stockReady: "Datei erkannt: ", stockBad: "Das ist keine unveränderte offizielle FM-1-Datei.",
+  stockSame: "Diese Datei ist SPIRAL. Drücke oben Installieren.",
+};
+
+const say = (k, arg = "") => { $("status").textContent = (k ? TEXT[k] ?? k : "") + arg; };
+const log = (t) => { $("log").textContent = ($("log").textContent + t + "\n").slice(-MAXLOG); };
+const progress = (v) => { $("bar").value = Math.max(0, Math.min(100, v * 100)); };
+
+let image = null, writing = false, stockImage = null, stockProduct = null;
+const busy = (on) => {
+  writing = on;
+  $("go").disabled = on || !image;
+  $("stock-go").disabled = on || !stockImage;
+  $("stock-file").disabled = on;
+};
+window.addEventListener("beforeunload", (e) => {
+  if (writing) { e.preventDefault(); e.returnValue = TEXT.leave; }
+});
+
+function stepLabel(k, a) {
+  if (k === "start" || k === "loader" || k === "reboot") log(`${k} ${a ?? ""}`);
+  if (k === "start") say("start");
+  if (k === "verify") { say("verify"); progress(0.1 + 0.25 * (a || 0)); }
+  if (k === "loader") { say("loader"); progress(0.4); }
+  if (k === "write") { say("write"); progress(0.42 + 0.55 * (a || 0)); }
+  if (k === "reboot") { say("reboot"); progress(0.99); }
+  if (k === "done") { progress(1); say("done"); log(`done ${a ?? ""}`); }
+}
+
+async function start(product, img) {
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (_) { say("denied"); return; }
+  try {
+    const up = new Updater(midi, log);
+    const ota = await up.find((id) => /^ota-/i.test(id.model));
+    if (ota) {
+      ota.link.close();
+      if (!(await up.resume(img, stepLabel, product))) say("stopped");
+    } else {
+      await up.install(img, product, stepLabel);
+    }
+  } catch (e) {
+    if (e && e.code && TEXT[e.code]) say(e.code, e.detail || "");
+    else say("error", (e && e.message) || String(e));
+    log(String((e && e.stack) || e));
+  }
+}
+
+$("go").addEventListener("click", async () => {
+  if (writing || !image) return;
+  busy(true);
+  await start(PRODUCT, image);
+  busy(false);
+});
+
+$("stock-go").addEventListener("click", async () => {
+  if (writing || !stockImage) return;
+  busy(true);
+  await start(stockProduct, stockImage);
+  busy(false);
+});
+
+$("pkg-file").addEventListener("change", async () => {
+  const file = $("pkg-file").files[0];
+  if (!file) return;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (productOf(bytes) !== PRODUCT) throw new Error(productOf(bytes) || "leer");
+    image = logicalImage(bytes);
+    $("pkg").textContent = `${file.name} (${(bytes.length / 1024).toFixed(0)} KB)`;
+    $("pkg-status").textContent = "Datei erkannt: " + PRODUCT;
+    say("ready");
+    busy(false);
+  } catch (_) {
+    image = null;
+    busy(false);
+    $("pkg-status").textContent = "Das ist kein SPIRAL-Paket für den FM-1.";
+  }
+});
+
+$("stock-file").addEventListener("change", async () => {
+  stockImage = null;
+  busy(false);
+  const file = $("stock-file").files[0];
+  if (!file) { $("stock-status").textContent = ""; return; }
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const product = productOf(bytes);
+    if (product === PRODUCT) { $("stock-status").textContent = TEXT.stockSame; return; }
+    if (!STOCK.includes(product)) throw new Error(product || "?");
+    stockImage = logicalImage(bytes);
+    stockProduct = product;
+    $("stock-status").textContent = TEXT.stockReady + product;
+    busy(false);
+  } catch (_) {
+    $("stock-status").textContent = TEXT.stockBad;
+  }
+});
+
+(async () => {
+  if (!navigator.requestMIDIAccess) { say("nomidi"); return; }
+  try {
+    const r = await fetch(PKG);
+    if (!r.ok) throw new Error(`${PKG}: HTTP ${r.status}`);
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (productOf(bytes) !== PRODUCT) throw new Error(TEXT.badpkg);
+    image = logicalImage(bytes);
+    $("ver").textContent = `Firmware für den M-VAVE FM-1 · ${VERSION} · Identity ${PRODUCT}`;
+    $("pkg").textContent = `${PKG} (${(bytes.length / 1024).toFixed(0)} KB)`;
+    say("ready");
+    busy(false);
+    if (crypto.subtle) $("sha").textContent = (await sha256hex(bytes)).slice(0, 16) + "…";
+    else $("sha").textContent = "nicht verfügbar";
+  } catch (e) {
+    say("loadfail", e.message);
+  }
+})();
+</script>
+</body>
+</html>
