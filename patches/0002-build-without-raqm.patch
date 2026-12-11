@@ -1,0 +1,23 @@
+diff --git a/tools/aa_raster.py b/tools/aa_raster.py
+index 16121d9..4d01cbf 100644
+--- a/tools/aa_raster.py
++++ b/tools/aa_raster.py
+@@ -18,7 +18,8 @@ uneven (text_spacing_test.py measures it).
+ import os
+ from pathlib import Path
+ 
+-from PIL import Image, ImageDraw, ImageFont
++from PIL import Image, ImageDraw, ImageFont, features
++RAQM_OK = bool(features.check("raqm"))
+ 
+ 
+ def open_font(spec, px):
+@@ -119,7 +120,7 @@ def raster_font(spec, px, chars, tracking=0.0, gamma=1.0, tabular=True, kern_min
+     pad = px                                   # canvas margin around the glyph (overhang, accents)
+     cw, chh = px * 3, asc + desc + 2 * pad
+     base = pad + asc                           # baseline row of the canvas
+-    feats = ["tnum"] if tabular else None
++    feats = ["tnum"] if (tabular and RAQM_OK) else None
+     glyphs, adv, nat = {}, {}, {}
+     for ch in chars:
+         f = feats if ch.isdigit() else None

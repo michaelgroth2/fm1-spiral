@@ -1,0 +1,134 @@
+diff --git a/firmware/src/core.h b/firmware/src/core.h
+index 2c1b980..0f3a6df 100644
+--- a/firmware/src/core.h
++++ b/firmware/src/core.h
+@@ -35,8 +35,14 @@
+ #if FELUCCA_ADPCM && !FELUCCA_SLICE
+ #error "FELUCCA_ADPCM needs FELUCCA_SLICE (ADPCM is engine 14, after SLICE)"
+ #endif
+-#define NENGINES (13 + FELUCCA_SLICE + FELUCCA_ADPCM)   /* SLICE (13), then ADPCM (14): the other engines keep their
+-                                                         * numbers */
++/* SPIRAL (this firmware's own engine, eng_spiral.c) takes slot 14: the append-only slot Felucca reserves for
++ * ADPCM, which this firmware does not build */
++#if FELUCCA_ADPCM
++#error "SPIRAL: engine 14 is SPIRAL's here; build with FELUCCA_ADPCM=0"
++#endif
++#define ENGI_SPIRAL 14u
++#define NENGINES (14 + FELUCCA_SLICE)                   /* SLICE (13), then SPIRAL (14): the other engines keep
++                                                         * their numbers */
+ #define ENGI_ADPCM 14u
+ #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
+ #define NENG_SHOWN (NENGINES - !FELUCCA_FM4)   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+diff --git a/firmware/src/engines.c b/firmware/src/engines.c
+index af4e4c6..e34757a 100644
+--- a/firmware/src/engines.c
++++ b/firmware/src/engines.c
+@@ -37,6 +37,7 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
+ #include "eng_drum.c"           /* DRUM: the 8-lane kit (drum_voice.c) */
+ #include "../engines/src/eng_noise.c"
+ #include "eng_fm6.c"            /* FM6: 6-operator FM, msfa ported (fm6_core.c, Apache-2.0) */
++#include "eng_spiral.c"         /* SPIRAL: this firmware's industrial voice (GPL-3.0) */
+ #include "fm4_convert.c"        /* DIGITAL's tables, and its sounds -> FM6 */
+ #if FELUCCA_FM4
+ #include "eng_digital.c"        /* DIGITAL: four-operator FM (retired; FELUCCA_FM4=1 builds it) */
+@@ -70,6 +71,7 @@ static const engine_t *const ENGINES[NENGINES] = {
+ #if FELUCCA_SLICE
+     &ENG_SLICE,                  /* 13 (FELUCCA_SLICE=0 builds without it) */
+ #endif
++    &ENG_SPIRAL,                 /* 14 (ENGI_SPIRAL): this firmware's own voice */
+ #if FELUCCA_ADPCM
+     &ENG_ADPCM,                  /* 14 (ENGI_ADPCM; FELUCCA_ADPCM=0 builds without it) */
+ #endif
+@@ -124,6 +126,7 @@ static const char *snd_missing(const track_t *t, uint32_t *code)
+ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
+     0,                           /* ANALOG */
+     12,                          /* FM6 */
++    14,                          /* SPIRAL: the firmware's own voice, next to FM6 */
+ #if FELUCCA_FM4
+     1,                           /* DIGITAL */
+ #endif
+@@ -195,11 +198,31 @@ static const struct {
+      * now that the arpeggiator is the track's and a preset no longer switches it on */
+     {"ARP", {48, 51, 55, 60, 63, 67, 72, 75, 48, 51, 55, 60, 63, 67, 72, 75},       /* 13 */
+      {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0}},
++    /* SPIRAL: the industrial set. E minor, one bar of 16 steps each: a bass that leans on the
++     * off-beats, a palm-muted guitar on the same riff, a sub that holds the floor, a lead that
++     * answers the riff, and the hit pattern for metal and noise sounds */
++    {"IND BS", {40, 0, 40, 40, 43, 40, 45, 0, 40, 40, 38, 40, 43, 45, 40, 38},       /* 14 */
++     {1, 0, 0, 2, 0, 1, 0, 0, 1, 0, 0, 2, 0, 1, 0, 0}},
++    {"IND GT", {40, 40, 0, 40, 0, 40, 40, 0, 40, 40, 0, 40, 0, 43, 40, 0},           /* 15 */
++     {1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0}},
++    {"IND SB", {28, 0, 0, 0, 28, 0, 0, 0, 28, 0, 0, 0, 31, 0, 28, 0},                /* 16 */
++     {0, T_, T_, T_, 0, T_, T_, T_, 0, T_, T_, T_, 0, T_, 0, T_}},
++    {"IND MT", {40, 0, 52, 0, 0, 59, 0, 47, 40, 0, 52, 0, 55, 0, 59, 0},             /* 17 */
++     {1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}},
++    {"IND LD", {64, 0, 0, 67, 0, 71, 0, 0, 64, 0, 62, 0, 0, 59, 0, 0},               /* 18 */
++     {1, T_, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, T_, 0, 0, 0}},
++    {"IND PD", {52, 0, 0, 0, 55, 0, 0, 0, 59, 0, 0, 0, 55, 0, 0, 0},                 /* 19 */
++     {0, T_, T_, T_, 0, T_, T_, T_, 0, T_, T_, T_, 0, T_, T_, T_}},
++    /* DRUM (General MIDI: 36 kick, 38 snare, 42 closed / 46 open hi-hat): a four-on-the-floor
++     * with the snare on 2 and 4 and off-beat hats, the industrial beat the set is written for */
++    {"IND BT", {36, 42, 36, 42, 38, 42, 36, 46, 36, 42, 36, 42, 38, 42, 36, 46},     /* 20 */
++     {1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0}},
+ };
+ #undef T_
+ #define NPATTERNS (sizeof PATTERNS / sizeof PATTERNS[0])
+ 
+ /* the parts at power-on (engine, preset, PATTERNS[n - 1] in the sequencer, 0 = empty: all are): bass, pad, lead, drums */
+-static const uint8_t TRK_DEF[NPART][3] = {{0, 4, 0}, {ENGI_FM6, 4, 0}, {3, 0, 0}, {ENGI_DRUM, 0, 0}}; /* ANALOG ACID,
+-                                                                       * FM6 PAD (was DIGITAL PAD), LOFI PULSE LD, DRUM KIT */
++/* power-on: SPIRAL RUST BASS on IND BS, SPIRAL CHUG on IND GT, FM6 PAD on IND PD, DRUM KIT on IND BT:
++ * the whole industrial bar sounds with PLAY, no project to load */
++static const uint8_t TRK_DEF[NPART][3] = {{ENGI_SPIRAL, 0, 14}, {ENGI_SPIRAL, 3, 15}, {ENGI_FM6, 4, 19}, {ENGI_DRUM, 0, 20}};
+ static uint32_t trk_def_engine(uint32_t i) { return TRK_DEF[i % NPART][0]; }
+diff --git a/firmware/src/felucca.c b/firmware/src/felucca.c
+index 039d54b..fb31f27 100644
+--- a/firmware/src/felucca.c
++++ b/firmware/src/felucca.c
+@@ -54,7 +54,7 @@
+ #define FM1_CRASH_CTX_N 1u         /* chip/fm1_irq.h: the registers of the last crash only (80 B of .noinit; four would
+                                     * not fit beside the project slots) */
+ #ifndef FELUCCA_VERSION
+-#define FELUCCA_VERSION "v1.8.4" /* shown in the menu, the console and the editor; build.py --release X.Y */
++#define FELUCCA_VERSION "v0.1.0" /* SPIRAL: shown in the menu, the console and the editor */
+ #endif
+ #if FELUCCA_OTA && !FELUCCA_FLASH
+ #error "FELUCCA_OTA needs FELUCCA_FLASH"
+diff --git a/firmware/src/params.c b/firmware/src/params.c
+index 4d00f50..a79bc09 100644
+--- a/firmware/src/params.c
++++ b/firmware/src/params.c
+@@ -78,6 +78,7 @@ static const char *const N_ENGNAME[] = {"ANALOG", FELUCCA_FM4 ? "DIGITAL" : "-",
+ #if FELUCCA_SLICE
+                                              "SLICE",
+ #endif
++                                             "SPIRAL",           /* 14, ENGI_SPIRAL: this firmware's own voice */
+ #if FELUCCA_ADPCM
+                                              "ADPCM",
+ #endif
+diff --git a/firmware/src/ui_draw.c b/firmware/src/ui_draw.c
+index 63076fc..06f0739 100644
+--- a/firmware/src/ui_draw.c
++++ b/firmware/src/ui_draw.c
+@@ -1365,7 +1365,7 @@ static void draw_columns(void)
+ #define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
+ #define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
+ #define SPL_PITCH 20                                /* line to line */
+-static const char *const SPLASH_LINES[] = {"Felucca", FELUCCA_VERSION, "H\xFCgelton Instruments", "with community"};
++static const char *const SPLASH_LINES[] = {"SPIRAL", FELUCCA_VERSION, "industrial firmware", "for the FM-1"};
+ /* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
+  * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
+ static void splash_band(uint32_t y, uint32_t h, int32_t ly, const char *const *l, uint32_t mode, int32_t al0,
+diff --git a/tools/build.py b/tools/build.py
+index a653f16..b2bdba7 100755
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -49,7 +49,7 @@ SDK_SHA256 = {
+     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
+ }
+ 
+-PRODUCT = "FM-1_900"                # package identity; release builds are FM-1_9XY
++PRODUCT = "FM-1_951"                # SPIRAL's package identity (Felucca's development build is FM-1_900)
+ VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/felucca.c)
+ # FELUCCA_CPU2 (firmware/src/felucca.c), unset or 1, the default (1.6.1): the second core is built in, its entry and
+ # stacks (firmware/bsp/chip/fm1_cpu1.S) linked and its waiting loop (.c1_text) checked; MENU > SYSTEM > 2ND CORE starts it
